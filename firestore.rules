@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Contenido del sitio: todos lo pueden leer, solo el admin lo puede cambiar.
+    match /acw-site/{docId} {
+      allow read: if true;
+      // CAMBIA este correo por el mismo ADMIN_EMAIL de js/data.js
+      allow write: if request.auth != null
+                   && request.auth.token.email == "admin@allcombatwrestling.com";
+    }
+    // Todo lo demás, cerrado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
